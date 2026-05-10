@@ -16,41 +16,70 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #f5f7fb; color: #2c3e50; height: 100vh; display: flex; flex-direction: column; }
+    
     .top-bar { background: white; padding: 0.8rem 1rem; border-bottom: 2px solid #ecf0f1; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
     .top-bar h1 { font-size: 1.1rem; white-space: nowrap; }
-    .upload-btn { background: #3498db; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
-    .upload-btn:hover { background: #2980b9; }
     .paper-select { padding: 0.4rem 0.8rem; border: 2px solid #bdc3c7; border-radius: 6px; font-size: 0.85rem; background: white; min-width: 180px; max-width: 350px; }
     .paper-info-text { font-size: 0.8rem; color: #7f8c8d; }
+    
     .main-area { display: flex; flex: 1; overflow: hidden; }
     .pdf-panel { width: 60%; height: 100%; overflow-y: auto; background: #e8ecf1; padding: 1rem; border-right: 2px solid #d5dbe3; -webkit-overflow-scrolling: touch; }
     .pdf-panel canvas { display: block; margin: 0 auto 0.5rem; border: 2px solid #ccc; border-radius: 4px; max-width: 100%; height: auto; }
+    
     .answer-panel { width: 40%; height: 100%; display: flex; flex-direction: column; background: white; }
     .answer-header { padding: 0.8rem 1rem; border-bottom: 2px solid #ecf0f1; background: #fafbfc; }
     .answer-header h2 { font-size: 1rem; }
     .question-list { flex: 1; overflow-y: auto; padding: 0.8rem; -webkit-overflow-scrolling: touch; }
+    
     .q-item { margin-bottom: 0.7rem; padding: 0.6rem; border: 1px solid #ecf0f1; border-radius: 8px; background: #fafbfc; }
     .q-item.answered { border-left: 3px solid #27ae60; }
     .q-number { font-weight: 600; font-size: 0.85rem; }
     .q-type { font-size: 0.7rem; color: #7f8c8d; margin-left: 0.3rem; }
+    
     .option-btns, .judge-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
-    .option-btn, .judge-btn { padding: 0.35rem 0.8rem; border: 2px solid #bdc3c7; background: white; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+    .option-btn, .judge-btn { 
+      padding: 0.35rem 0.8rem; border: 2px solid #bdc3c7; background: white; 
+      border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.15s; 
+      -webkit-tap-highlight-color: transparent; 
+    }
     .option-btn:active, .judge-btn:active { transform: scale(0.95); }
     .option-btn.selected, .judge-btn.selected { border-color: #3498db; background: #3498db; color: white; }
+    
     .answer-footer { padding: 0.8rem 1rem; border-top: 2px solid #ecf0f1; background: #fafbfc; text-align: center; }
     .btn { background: #3498db; border: none; color: white; padding: 0.7rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; -webkit-tap-highlight-color: transparent; }
     .btn:active { transform: scale(0.97); }
     .btn:hover { background: #2980b9; }
     .btn:disabled { background: #bdc3c7; cursor: not-allowed; }
     .btn-green { background: #27ae60; }
+    .btn-green:hover { background: #219a52; }
+    
     .result-summary { margin-top: 0.6rem; font-size: 1.1rem; font-weight: 600; }
     .correct { color: #27ae60; } .wrong { color: #e74c3c; }
     .result-mark { font-size: 0.8rem; margin-top: 0.3rem; }
+    
     .empty-state { text-align: center; color: #bdc3c7; padding: 2rem; }
-    .empty-state .icon { font-size: 3rem; }
-    .install-banner { background: #fff3cd; padding: 0.6rem 1rem; text-align: center; font-size: 0.85rem; cursor: pointer; display: none; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    
+    .install-banner { 
+      background: #fff3cd; padding: 0.6rem 1rem; text-align: center; 
+      font-size: 0.85rem; cursor: pointer; display: none; 
+    }
     .install-banner.show { display: block; }
-    @media (max-width: 768px) { .main-area { flex-direction: column; } .pdf-panel { width: 100%; height: 50%; } .answer-panel { width: 100%; height: 50%; } }
+    
+    .loading-spinner { 
+      display: inline-block; width: 20px; height: 20px; border: 3px solid #ccc; 
+      border-top-color: #3498db; border-radius: 50%; animation: spin 0.6s linear infinite; 
+      margin-right: 0.5rem; vertical-align: middle; 
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    @media (max-width: 768px) { 
+      .main-area { flex-direction: column; } 
+      .pdf-panel { width: 100%; height: 50%; } 
+      .answer-panel { width: 100%; height: 50%; } 
+      .top-bar h1 { font-size: 1rem; }
+      .paper-select { min-width: 140px; max-width: 200px; font-size: 0.8rem; }
+    }
   </style>
 </head>
 <body>
@@ -59,27 +88,30 @@
     📲 点击此处添加到主屏幕，获得更好体验
   </div>
 
+  <!-- 顶部栏 -->
   <div class="top-bar">
     <h1>🧩 Scratch 答题</h1>
-    <button class="upload-btn" id="batchUploadBtn">📁 上传试卷</button>
-    <input type="file" id="batchFileInput" accept=".pdf,.txt" multiple hidden>
     <select class="paper-select" id="paperSelect">
-      <option value="">-- 选择试卷 --</option>
+      <option value="">-- 正在加载试卷列表 --</option>
     </select>
     <span class="paper-info-text" id="paperInfo"></span>
   </div>
 
+  <!-- 主体区域 -->
   <div class="main-area">
+    <!-- 左侧：PDF 预览 -->
     <div class="pdf-panel" id="pdfPanel">
       <div class="empty-state">
         <div class="icon">📄</div>
-        <p>点击「上传试卷」选择多套试卷<br>PDF 和同名 txt 答案文件一起上传</p>
+        <p>👆 请在上方选择一套试卷开始答题</p>
       </div>
     </div>
+
+    <!-- 右侧：答题卡 -->
     <div class="answer-panel">
       <div class="answer-header"><h2>📝 答题卡</h2></div>
       <div class="question-list" id="questionList">
-        <div class="empty-state"><p>选择试卷开始答题</p></div>
+        <div class="empty-state"><p>选择试卷后自动加载答题卡</p></div>
       </div>
       <div class="answer-footer">
         <button class="btn btn-green" id="submitBtn" disabled>提交并批改</button>
@@ -90,14 +122,13 @@
   </div>
 
 <script>
-  // ========== PWA 安装 ==========
+  // ========== PWA 安装提示 ==========
   let deferredPrompt;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
     document.getElementById('installBanner').classList.add('show');
   });
-
   window.installApp = function() {
     if (deferredPrompt) {
       deferredPrompt.prompt();
@@ -107,149 +138,77 @@
       });
     }
   };
-
   window.addEventListener('appinstalled', () => {
     document.getElementById('installBanner').classList.remove('show');
   });
 
-  // ========== 注册 Service Worker（离线缓存）==========
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {
-        // 如果没有 sw.js 也不影响核心功能
-      });
-    });
-  }
-
   // ========== PDF.js 配置 ==========
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  // ========== 本地存储（IndexedDB）==========
-  let db;
-  const DB_NAME = 'ScratchQuizDB';
-  const DB_VERSION = 1;
+  // ========== 🔥 试卷列表（改成你自己的文件名，不要 .pdf 后缀）==========
+  const PAPER_LIST = [
+    '2019年3月',
+    '2019年9月',
+    '2020年3月',
+    '2020年9月',
+    '2021年3月',
+    '2021年9月',
+    '2022年3月',
+    '2022年9月',
+    '2023年3月',
+    '2023年9月',
+    '2024年3月',
+    '2024年9月',
+    '2025年3月'
+  ];
 
-  function openDB() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains('papers')) {
-          db.createObjectStore('papers', { keyPath: 'name' });
-        }
-      };
-      request.onsuccess = (e) => { db = e.target.result; resolve(db); };
-      request.onerror = () => reject();
-    });
-  }
-
-  async function savePaperToDB(name, pdfFile, answers) {
-    if (!db) await openDB();
-    const pdfBuffer = await pdfFile.arrayBuffer();
-    return new Promise((resolve) => {
-      const tx = db.transaction('papers', 'readwrite');
-      const store = tx.objectStore('papers');
-      store.put({ name, pdfBuffer, answers, pdfFileName: pdfFile.name });
-      tx.oncomplete = () => resolve();
-    });
-  }
-
-  async function loadAllPapersFromDB() {
-    if (!db) await openDB();
-    return new Promise((resolve) => {
-      const tx = db.transaction('papers', 'readonly');
-      const store = tx.objectStore('papers');
-      const request = store.getAll();
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  async function loadPaperFromDB(name) {
-    if (!db) await openDB();
-    return new Promise((resolve) => {
-      const tx = db.transaction('papers', 'readonly');
-      const store = tx.objectStore('papers');
-      const request = store.get(name);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  // ========== 试卷管理 ==========
-  const paperStore = {}; // 内存缓存
+  const paperStore = {};
   let currentPaperName = null;
   let questions = [];
   let totalQuestions = 0;
 
-  // 初始化：从本地加载
+  // ========== 初始化：自动从服务器加载试卷 ==========
   (async function init() {
-    await openDB();
-    const savedPapers = await loadAllPapersFromDB();
-    savedPapers.forEach(p => {
-      paperStore[p.name] = {
-        pdfBuffer: p.pdfBuffer,
-        answers: p.answers,
-        pdfFileName: p.pdfFileName
-      };
-    });
-    updateSelect();
-  })();
-
-  function updateSelect() {
     const select = document.getElementById('paperSelect');
-    select.innerHTML = '<option value="">-- 选择试卷 --</option>';
-    Object.keys(paperStore).sort().forEach(name => {
-      const option = document.createElement('option');
-      option.value = name;
-      option.textContent = `${name}（${paperStore[name].answers.length} 题）`;
-      select.appendChild(option);
-    });
-  }
-
-  // 上传
-  document.getElementById('batchUploadBtn').addEventListener('click', () => {
-    document.getElementById('batchFileInput').click();
-  });
-
-  document.getElementById('batchFileInput').addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
-
-    const fileMap = {};
-    files.forEach(f => {
-      const name = f.name.replace(/\.(pdf|txt)$/i, '');
-      if (!fileMap[name]) fileMap[name] = {};
-      if (/\.pdf$/i.test(f.name)) fileMap[name].pdf = f;
-      if (/\.txt$/i.test(f.name)) fileMap[name].txt = f;
-    });
-
     let loadedCount = 0;
-    for (const [name, pair] of Object.entries(fileMap)) {
-      if (pair.pdf && pair.txt) {
-        const answersText = await pair.txt.text();
-        const answerLines = answersText.split(/\r?\n/).map(l => l.trim()).filter(l => l);
-        
-        // 存到内存
-        paperStore[name] = {
-          pdfBuffer: await pair.pdf.arrayBuffer(),
-          answers: answerLines,
-          pdfFileName: pair.pdf.name
-        };
-        
-        // 存到本地数据库
-        await savePaperToDB(name, pair.pdf, answerLines);
-        loadedCount++;
+
+    for (const name of PAPER_LIST) {
+      try {
+        const txtUrl = `${name}.txt`;
+        const res = await fetch(txtUrl);
+        if (res.ok) {
+          const text = await res.text();
+          const answerLines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+          if (answerLines.length > 0) {
+            paperStore[name] = {
+              pdfUrl: `${name}.pdf`,
+              answers: answerLines
+            };
+            loadedCount++;
+          }
+        }
+      } catch (e) {
+        // 文件不存在，跳过
       }
     }
 
-    updateSelect();
+    // 更新下拉菜单
+    select.innerHTML = '<option value="">-- 选择试卷 --</option>';
     if (loadedCount > 0) {
-      alert(`成功加载 ${loadedCount} 套试卷！数据已保存到本地。`);
+      Object.keys(paperStore).sort().forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = `${name}（${paperStore[name].answers.length} 题）`;
+        select.appendChild(option);
+      });
     } else {
-      alert('未找到匹配的试卷。请确保 PDF 和同名 txt 一起上传。');
+      const option = document.createElement('option');
+      option.textContent = '未找到试卷，请检查文件是否上传';
+      select.appendChild(option);
     }
-  });
+  })();
 
-  // 切换试卷
+  // ========== 切换试卷 ==========
   document.getElementById('paperSelect').addEventListener('change', function() {
     const name = this.value;
     if (!name || !paperStore[name]) return;
@@ -259,6 +218,7 @@
   });
 
   function loadPaper(paperData) {
+    // 解析答案
     questions = [];
     paperData.answers.forEach((ans, idx) => {
       let type, correctAnswer;
@@ -275,10 +235,16 @@
         type = 'judge';
         correctAnswer = false;
       }
-      questions.push({ id: idx + 1, type, answer: correctAnswer, userAnswer: null });
+      questions.push({
+        id: idx + 1,
+        type: type,
+        answer: correctAnswer,
+        userAnswer: null
+      });
     });
     totalQuestions = questions.length;
 
+    // 渲染答题卡
     const questionList = document.getElementById('questionList');
     questionList.innerHTML = '';
     questions.forEach((q) => {
@@ -329,26 +295,35 @@
       questionList.appendChild(div);
     });
 
-    renderPDF(paperData.pdfBuffer);
+    // 渲染 PDF
+    renderPDF(paperData.pdfUrl);
+
+    // 重置状态
     document.getElementById('submitBtn').disabled = true;
     document.getElementById('scoreDisplay').textContent = '';
     document.getElementById('retryBtn').style.display = 'none';
   }
 
-  async function renderPDF(pdfBuffer) {
+  async function renderPDF(url) {
     const pdfPanel = document.getElementById('pdfPanel');
-    pdfPanel.innerHTML = '<p style="text-align:center;padding:2rem;">正在加载试卷…</p>';
-    const pdf = await pdfjsLib.getDocument({ data: pdfBuffer }).promise;
-    pdfPanel.innerHTML = '';
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const scale = 1.2;
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      pdfPanel.appendChild(canvas);
+    pdfPanel.innerHTML = '<p style="text-align:center;padding:2rem;"><span class="loading-spinner"></span>正在加载试卷…</p>';
+    
+    try {
+      const pdf = await pdfjsLib.getDocument(url).promise;
+      pdfPanel.innerHTML = '';
+      
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const scale = 1.2;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        pdfPanel.appendChild(canvas);
+      }
+    } catch (e) {
+      pdfPanel.innerHTML = '<div class="empty-state"><p style="color:#e74c3c;">❌ 试卷加载失败</p><p style="font-size:0.85rem;">请确保 PDF 文件已上传到服务器</p></div>';
     }
   }
 
@@ -356,9 +331,10 @@
     document.getElementById('submitBtn').disabled = !questions.every(q => q.userAnswer !== null);
   }
 
-  // 批改
+  // ========== 提交批改 ==========
   document.getElementById('submitBtn').addEventListener('click', () => {
     let correctCount = 0;
+
     questions.forEach((q) => {
       const div = document.getElementById(`q-${q.id}`);
       const oldMark = div.querySelector('.result-mark');
@@ -366,7 +342,8 @@
 
       const mark = document.createElement('div');
       mark.className = 'result-mark';
-      if (q.userAnswer === null) {
+
+      if (q.userAnswer === null || q.userAnswer === undefined) {
         mark.className += ' wrong';
         mark.textContent = '未作答';
       } else {
@@ -377,23 +354,45 @@
           correctCount++;
         } else {
           mark.className += ' wrong';
-          mark.textContent = `✗ 错误（正确答案：${q.type === 'single' ? q.answer : (q.answer ? '正确' : '错误')}）`;
+          const correctShow = q.type === 'single' 
+            ? q.answer 
+            : (q.answer ? '正确' : '错误');
+          mark.textContent = `✗ 错误（正确答案：${correctShow}）`;
         }
       }
       div.appendChild(mark);
     });
+
     const score = Math.round((correctCount / totalQuestions) * 100);
-    document.getElementById('scoreDisplay').innerHTML =
-      `得分：<span class="${score >= 60 ? 'correct' : 'wrong'}">${correctCount} / ${totalQuestions}</span>（${score}分）`;
+    const isPass = score >= 60;
+    
+    document.getElementById('scoreDisplay').innerHTML = 
+      `得分：<span class="${isPass ? 'correct' : 'wrong'}">${correctCount} / ${totalQuestions}</span>（${score}分）${isPass ? ' 🎉 及格' : ' 📚 加油'}`;
+    
     document.getElementById('submitBtn').disabled = true;
     document.getElementById('retryBtn').style.display = 'inline-block';
   });
 
+  // ========== 重新作答 ==========
   window.retryCurrentPaper = function() {
     if (currentPaperName && paperStore[currentPaperName]) {
       loadPaper(paperStore[currentPaperName]);
     }
   };
+
+  // ========== 自动缓存试卷（提升二次加载速度）==========
+  if ('caches' in window) {
+    window.addEventListener('load', () => {
+      caches.open('paper-cache-v1').then(cache => {
+        Object.keys(paperStore).forEach(name => {
+          const pdfUrl = `${name}.pdf`;
+          const txtUrl = `${name}.txt`;
+          cache.add(pdfUrl).catch(() => {});
+          cache.add(txtUrl).catch(() => {});
+        });
+      });
+    });
+  }
 </script>
 </body>
 </html>
